@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,18 +40,46 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <application|' $M
           sed -i 's|android:label="[^"]*"|android:label="Noor e Quran"|' $M
-          cat $M
 
-      - run: flutter pub get
+      - name: Get packages
+        run: |
+          set -o pipefail
+          flutter pub get 2>&1 | tee pubget.log
 
       - name: Analyze (report only)
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
         continue-on-error: true
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee analyze.log
 
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build.log
+
+      - name: Save logs to the build-logs branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp -f pubget.log analyze.log build.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q
+          git checkout -q -b build-logs
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -q -m "Logs for run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build-logs
 
       - uses: actions/upload-artifact@v4
         with:
           name: noor-e-quran-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish APK in Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" build/app/outputs/flutter-apk/app-release.apk \
+            --title "Noor e Quran APK (build ${{ github.run_number }})" \
+            --notes "Test build. Signed with the debug key, so it installs on phones but is not for the Play Store."
