@@ -10,7 +10,7 @@ A Flutter app for reading, listening to and living with the Holy Quran.
 - Verse-by-verse audio recitation (Mishary Alafasy) with auto-scroll and continuous play
 - Bookmarks, last-read position, font size, light / dark mode
 - Prayer times by location (Aladhan API, Karachi method, Hanafi / Shafi Asr)
-- Qibla compass
+- Qibla compass (phone sensors)
 - Tasbeeh counter with targets and haptics
 - Hijri date
 - Offline cache: a Surah is stored on the device after it is opened once
