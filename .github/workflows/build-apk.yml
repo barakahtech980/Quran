@@ -46,6 +46,11 @@ jobs:
           set -o pipefail
           flutter pub get 2>&1 | tee pubget.log
 
+      - name: Create app icons
+        run: |
+          set -o pipefail
+          dart run flutter_launcher_icons 2>&1 | tee icons.log
+
       - name: Analyze (report only)
         continue-on-error: true
         run: |
@@ -61,7 +66,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out
-          cp -f pubget.log analyze.log build.log /tmp/out/ 2>/dev/null || true
+          cp -f pubget.log icons.log analyze.log build.log /tmp/out/ 2>/dev/null || true
           cd /tmp/out
           git init -q
           git checkout -q -b build-logs
