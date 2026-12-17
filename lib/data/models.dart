@@ -38,6 +38,7 @@ class Ayah {
   final String urdu;
   final String english;
   final int juz;
+  final int page;
 
   const Ayah({
     required this.global,
@@ -49,5 +50,21 @@ class Ayah {
     required this.urdu,
     required this.english,
     required this.juz,
+    required this.page,
+  });
+}
+
+/// The "Ayah of the day" shown on the home screen.
+class DayAyah {
+  final String arabic;
+  final String english;
+  final String reference;
+  final int page;
+
+  const DayAyah({
+    required this.arabic,
+    required this.english,
+    required this.reference,
+    required this.page,
   });
 }

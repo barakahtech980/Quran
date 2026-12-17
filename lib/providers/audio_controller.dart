@@ -14,6 +14,10 @@ class AudioController extends ChangeNotifier {
   bool _loading = false;
   String? error;
 
+  /// Called when the last verse of the queue ends (the reader then loads
+  /// the next page and keeps playing).
+  VoidCallback? onQueueEnd;
+
   StreamSubscription<ProcessingState>? _stateSub;
   StreamSubscription<bool>? _playingSub;
 
@@ -24,7 +28,8 @@ class AudioController extends ChangeNotifier {
     _playingSub = _player.playingStream.listen((_) => notifyListeners());
   }
 
-  Ayah? get current => _index == null ? null : _queue[_index!];
+  Ayah? get current =>
+      (_index == null || _index! >= _queue.length) ? null : _queue[_index!];
   int? get currentGlobal => current?.global;
   bool get isActive => _index != null;
   bool get isPlaying => _player.playing;
@@ -36,10 +41,16 @@ class AudioController extends ChangeNotifier {
   }
 
   Future<void> _load(int i) async {
-    if (i < 0 || i >= _queue.length) {
-      await stop();
+    if (i >= _queue.length) {
+      final cb = onQueueEnd;
+      if (cb != null) {
+        cb();
+      } else {
+        await stop();
+      }
       return;
     }
+    if (i < 0) i = 0;
     _index = i;
     _loading = true;
     error = null;

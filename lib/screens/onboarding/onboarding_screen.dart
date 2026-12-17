@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../providers/app_state.dart';
+import '../../widgets/star_painter.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -35,13 +36,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _back() {
-    _controller.previousPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
-    );
-  }
-
   Future<void> _askLocation() async {
     String status;
     try {
@@ -68,6 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: SafeArea(
@@ -85,87 +80,72 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _controller,
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
-                  _OnboardPage(
-                    icon: Icons.auto_awesome_rounded,
-                    title: 'Your daily Quran companion',
-                    subtitle: 'Everything you need, in one app.',
-                    child: const Column(
+                  const _OnboardPage(
+                    icon: Icons.menu_book_rounded,
+                    title: 'Read the Holy Quran',
+                    subtitle: 'The complete Mushaf, page by page.',
+                    child: Column(
                       children: [
-                        _FeatureRow(
-                          icon: Icons.menu_book_rounded,
-                          title: 'Read',
-                          text: '114 Surahs and 30 Paras with translation.',
-                        ),
-                        _FeatureRow(
-                          icon: Icons.headphones_rounded,
-                          title: 'Listen',
-                          text: 'Verse-by-verse recitation that follows along.',
-                        ),
-                        _FeatureRow(
-                          icon: Icons.access_time_rounded,
-                          title: 'Pray',
-                          text: 'Prayer times and Qibla direction.',
-                        ),
-                        _FeatureRow(
-                          icon: Icons.touch_app_rounded,
-                          title: 'Remember',
-                          text: 'Tasbeeh counter, bookmarks and last read.',
-                        ),
+                        _Check('604 Mushaf pages with Surah banners'),
+                        _Check('Para and Surah index'),
+                        _Check('Go to any page, resume where you stopped'),
+                        _Check('Bookmark your favourite verses'),
+                      ],
+                    ),
+                  ),
+                  const _OnboardPage(
+                    icon: Icons.headphones_rounded,
+                    title: 'Listen to recitation',
+                    subtitle: 'Beautiful verse-by-verse audio.',
+                    child: Column(
+                      children: [
+                        _Check('Mishary Alafasy recitation'),
+                        _Check('Follows along and turns pages for you'),
+                        _Check('Urdu and English translation'),
+                        _Check('Pages you open are saved for offline reading'),
+                      ],
+                    ),
+                  ),
+                  const _OnboardPage(
+                    icon: Icons.access_time_filled_rounded,
+                    title: 'Pray on time',
+                    subtitle: 'Everything for your daily worship.',
+                    child: Column(
+                      children: [
+                        _Check('Prayer times for your location'),
+                        _Check('Qibla compass'),
+                        _Check('Digital Tasbeeh counter'),
+                        _Check('Hijri date and Ayah of the day'),
                       ],
                     ),
                   ),
                   _OnboardPage(
-                    icon: Icons.translate_rounded,
-                    title: 'Choose your translation',
-                    subtitle: 'You can change this any time in Settings.',
+                    icon: Icons.tune_rounded,
+                    title: 'Make it yours',
+                    subtitle: 'You can change these any time in Settings.',
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final o in _options)
-                          Card(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(
-                                color: _mode(state) == o.mode
-                                    ? cs.primary
-                                    : cs.outlineVariant,
-                                width: _mode(state) == o.mode ? 2 : 1,
-                              ),
-                            ),
-                            child: ListTile(
-                              title: Text(o.label),
-                              trailing: _mode(state) == o.mode
-                                  ? Icon(Icons.check_circle_rounded, color: cs.primary)
-                                  : null,
-                              onTap: () => state.setTranslations(
-                                urdu: o.urdu,
-                                english: o.english,
-                              ),
-                            ),
+                        const Text('Translation', style: TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        SegmentedButton<int>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Urdu')),
+                            ButtonSegment(value: 1, label: Text('English')),
+                            ButtonSegment(value: 2, label: Text('Both')),
+                          ],
+                          selected: {_mode(state)},
+                          onSelectionChanged: (v) => state.setTranslations(
+                            urdu: v.first == 0 || v.first == 2,
+                            english: v.first == 1 || v.first == 2,
                           ),
-                      ],
-                    ),
-                  ),
-                  _OnboardPage(
-                    icon: Icons.location_on_rounded,
-                    title: 'Prayer times',
-                    subtitle: 'Allow location for accurate prayer times and Qibla.',
-                    child: Column(
-                      children: [
-                        FilledButton.icon(
-                          onPressed: _askLocation,
-                          icon: const Icon(Icons.my_location_rounded),
-                          label: const Text('Allow location'),
                         ),
-                        if (_locationStatus.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(_locationStatus, textAlign: TextAlign.center),
-                          ),
-                        const SizedBox(height: 24),
-                        const Text('Asr prayer time'),
+                        const SizedBox(height: 18),
+                        const Text('Asr prayer time', style: TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         SegmentedButton<bool>(
+                          showSelectedIcon: false,
                           segments: const [
                             ButtonSegment(value: true, label: Text('Hanafi')),
                             ButtonSegment(value: false, label: Text('Shafi')),
@@ -173,51 +153,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           selected: {state.hanafi},
                           onSelectionChanged: (s) => state.setHanafi(s.first),
                         ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _askLocation,
+                            icon: const Icon(Icons.my_location_rounded),
+                            label: const Text('Allow location for prayer times'),
+                          ),
+                        ),
+                        if (_locationStatus.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Text(_locationStatus, style: const TextStyle(fontSize: 12.5)),
+                          ),
                       ],
                     ),
-                  ),
-                  const _OnboardPage(
-                    icon: Icons.check_circle_rounded,
-                    title: 'You are ready',
-                    subtitle: 'Start with Al-Fatihah, or continue where you stop next time.',
-                    child: SizedBox.shrink(),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+              child: Column(
                 children: [
-                  SizedBox(
-                    width: 80,
-                    child: _page > 0
-                        ? TextButton(onPressed: _back, child: const Text('Back'))
-                        : null,
-                  ),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < _count; i++)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: i == _page ? 22 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: i == _page ? cs.primary : cs.outlineVariant,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _count; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: i == _page ? 26 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: i == _page
+                                ? AppTheme.emerald
+                                : (dark ? Colors.white24 : cs.outlineVariant),
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
+                  const SizedBox(height: 18),
                   SizedBox(
-                    width: 120,
+                    width: double.infinity,
+                    height: 54,
                     child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.emerald,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                      ),
                       onPressed: _next,
-                      child: Text(_page == _count - 1 ? 'Get started' : 'Next'),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _page == _count - 1 ? 'Get started' : 'Next',
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward_rounded, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -229,28 +227,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  static const _options = <_Option>[
-    _Option(0, 'Arabic + Urdu', true, false),
-    _Option(1, 'Arabic + English', false, true),
-    _Option(2, 'Arabic + Urdu + English', true, true),
-    _Option(3, 'Arabic only', false, false),
-  ];
-
   int _mode(AppState s) {
     if (s.showUrdu && s.showEnglish) return 2;
-    if (s.showUrdu) return 0;
     if (s.showEnglish) return 1;
-    return 3;
+    return 0;
   }
-}
-
-class _Option {
-  final int mode;
-  final String label;
-  final bool urdu;
-  final bool english;
-
-  const _Option(this.mode, this.label, this.urdu, this.english);
 }
 
 class _OnboardPage extends StatelessWidget {
@@ -272,66 +253,65 @@ class _OnboardPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
       child: Column(
         children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 96,
-            height: 96,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [AppTheme.deepGreen, AppTheme.green],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+          SizedBox(
+            width: 190,
+            height: 190,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: const Size(190, 190),
+                  painter: StarPainter(color: AppTheme.gold),
+                ),
+                Container(
+                  width: 104,
+                  height: 104,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppTheme.headerGradient,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.emerald.withOpacity(0.4),
+                        blurRadius: 22,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, size: 50, color: AppTheme.goldLight),
+                ),
+              ],
             ),
-            child: Icon(icon, size: 46, color: AppTheme.gold),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 28),
-          child,
+          Text(subtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 26),
+          Align(alignment: Alignment.centerLeft, child: child),
         ],
       ),
     );
   }
 }
 
-class _FeatureRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
+class _Check extends StatelessWidget {
   final String text;
 
-  const _FeatureRow({required this.icon, required this.title, required this.text});
+  const _Check(this.text);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Icon(icon, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(text),
-              ],
-            ),
-          ),
+          const Icon(Icons.check_circle_rounded, color: AppTheme.gold, size: 22),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 14.5))),
         ],
       ),
     );

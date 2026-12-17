@@ -29,7 +29,7 @@ class StarPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = color.withOpacity(0.95 - layer * 0.3)
+          ..color = color.withOpacity(color.opacity * (1 - layer * 0.3))
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );

@@ -8,7 +8,7 @@ import '../core/constants.dart';
 import 'models.dart';
 
 /// Loads Quran data from alquran.cloud and caches every response on the
-/// device, so a Surah or Para works offline after it was opened once.
+/// device, so a page works offline after it was opened once.
 class QuranRepository {
   static const _editions = 'quran-uthmani,ur.jalandhry,en.sahih';
   static const _prefix = 'quran_cache_';
@@ -20,33 +20,61 @@ class QuranRepository {
         .toList();
   }
 
-  Future<List<Ayah>> surahAyahs(int n) async {
+  /// All verses on one Mushaf page (1..604) with both translations.
+  Future<List<Ayah>> pageAyahs(int page) async {
     final json = await _getJson(
-      'surah_$n.json',
-      '${AppConstants.apiBase}/surah/$n/editions/$_editions',
+      'page_$page.json',
+      '${AppConstants.apiBase}/page/$page/editions/$_editions',
     );
     final eds = json['data'] as List;
-    final head = eds[0] as Map<String, dynamic>;
-    return _build(
-      eds[0]['ayahs'] as List,
-      eds[1]['ayahs'] as List,
-      eds[2]['ayahs'] as List,
-      fixedSurah: head['number'] as int,
-      fixedName: head['name'] as String,
-      fixedEnglish: head['englishName'] as String,
-    );
+    final ar = eds[0]['ayahs'] as List;
+    final ur = eds[1]['ayahs'] as List;
+    final en = eds[2]['ayahs'] as List;
+    return List.generate(ar.length, (i) {
+      final a = ar[i] as Map<String, dynamic>;
+      final s = a['surah'] as Map<String, dynamic>;
+      final surahNumber = s['number'] as int;
+      final number = a['numberInSurah'] as int;
+      var arabic = a['text'] as String;
+      if (number == 1 && surahNumber != 1 && surahNumber != 9) {
+        arabic = _stripBismillah(arabic);
+      }
+      return Ayah(
+        global: a['number'] as int,
+        number: number,
+        surahNumber: surahNumber,
+        surahName: s['name'] as String,
+        surahEnglish: s['englishName'] as String,
+        arabic: arabic,
+        urdu: (ur[i] as Map<String, dynamic>)['text'] as String,
+        english: (en[i] as Map<String, dynamic>)['text'] as String,
+        juz: (a['juz'] as int?) ?? 0,
+        page: (a['page'] as int?) ?? page,
+      );
+    });
   }
 
-  Future<List<Ayah>> juzAyahs(int n) async {
-    final r = await Future.wait([
-      _getJson('juz_${n}_ar.json', '${AppConstants.apiBase}/juz/$n/quran-uthmani'),
-      _getJson('juz_${n}_ur.json', '${AppConstants.apiBase}/juz/$n/ur.jalandhry'),
-      _getJson('juz_${n}_en.json', '${AppConstants.apiBase}/juz/$n/en.sahih'),
-    ]);
-    return _build(
-      r[0]['data']['ayahs'] as List,
-      r[1]['data']['ayahs'] as List,
-      r[2]['data']['ayahs'] as List,
+  Future<DayAyah> ayahOfDay(DateTime day) async {
+    final dayOfYear = day.difference(DateTime(day.year, 1, 1)).inDays;
+    final n = (dayOfYear * 53 + day.year) % 6236 + 1;
+    final json = await _getJson(
+      'day_$n.json',
+      '${AppConstants.apiBase}/ayah/$n/editions/quran-uthmani,en.sahih',
+    );
+    final eds = json['data'] as List;
+    final a = eds[0] as Map<String, dynamic>;
+    final s = a['surah'] as Map<String, dynamic>;
+    final surahNumber = s['number'] as int;
+    final number = a['numberInSurah'] as int;
+    var arabic = a['text'] as String;
+    if (number == 1 && surahNumber != 1 && surahNumber != 9) {
+      arabic = _stripBismillah(arabic);
+    }
+    return DayAyah(
+      arabic: arabic,
+      english: (eds[1] as Map<String, dynamic>)['text'] as String,
+      reference: '${s['englishName']} $surahNumber:$number',
+      page: (a['page'] as int?) ?? 1,
     );
   }
 
@@ -62,39 +90,6 @@ class QuranRepository {
   }
 
   // ---------------------------------------------------------------------
-
-  List<Ayah> _build(
-    List ar,
-    List ur,
-    List en, {
-    int? fixedSurah,
-    String? fixedName,
-    String? fixedEnglish,
-  }) {
-    return List.generate(ar.length, (i) {
-      final a = ar[i] as Map<String, dynamic>;
-      final s = a['surah'] as Map<String, dynamic>?;
-      final surahNumber = (s?['number'] as int?) ?? fixedSurah ?? 0;
-      final number = a['numberInSurah'] as int;
-      var arabic = a['text'] as String;
-      // The first verse of most Surahs starts with the Bismillah. We show it
-      // separately in the Surah header, so remove it from the verse text.
-      if (number == 1 && surahNumber != 1 && surahNumber != 9) {
-        arabic = _stripBismillah(arabic);
-      }
-      return Ayah(
-        global: a['number'] as int,
-        number: number,
-        surahNumber: surahNumber,
-        surahName: (s?['name'] as String?) ?? fixedName ?? '',
-        surahEnglish: (s?['englishName'] as String?) ?? fixedEnglish ?? '',
-        arabic: arabic,
-        urdu: (ur[i] as Map<String, dynamic>)['text'] as String,
-        english: (en[i] as Map<String, dynamic>)['text'] as String,
-        juz: (a['juz'] as int?) ?? 0,
-      );
-    });
-  }
 
   String _stripBismillah(String text) {
     final words = text.trim().split(' ');

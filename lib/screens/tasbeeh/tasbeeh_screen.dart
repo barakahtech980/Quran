@@ -80,7 +80,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
           const SizedBox(height: 16),
           Directionality(
             textDirection: TextDirection.rtl,
-            child: Text(_dhikr[_selected][0], style: AppTheme.arabic(34)),
+            child: Text(_dhikr[_selected][0], style: AppTheme.quran(36, color: AppTheme.emerald)),
           ),
           const Spacer(),
           GestureDetector(

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/constants.dart';
 import 'core/theme.dart';
 import 'providers/app_state.dart';
-import 'screens/home_shell.dart';
+import 'screens/home/home_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/splash/splash_flow.dart';
 
@@ -38,6 +38,6 @@ class RootGate extends StatelessWidget {
     if (!state.onboarded) {
       return const OnboardingScreen();
     }
-    return const HomeShell();
+    return const HomeScreen();
   }
 }

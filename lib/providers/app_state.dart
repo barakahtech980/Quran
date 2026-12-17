@@ -15,16 +15,19 @@ class AppState extends ChangeNotifier {
   bool onboarded = false;
   ThemeMode themeMode = ThemeMode.system;
   double arabicSize = 28;
+  int fontStyle = 0; // 0 = Amiri Quran, 1 = Scheherazade New
   bool showUrdu = true;
   bool showEnglish = false;
   bool hanafi = true;
+  bool vibrate = true;
 
-  /// 'surah:ayah' -> English surah name.
+  /// 'surah:ayah' -> 'English surah name|page'.
   Map<String, String> bookmarks = {};
 
+  int lastPage = 0;
   int lastSurah = 0;
-  int lastAyah = 0;
   String lastSurahName = '';
+  String lastSurahArabic = '';
 
   int tasbeehCount = 0;
   int tasbeehTarget = 33;
@@ -34,12 +37,15 @@ class AppState extends ChangeNotifier {
     onboarded = _p.getBool('onboarded') ?? false;
     themeMode = ThemeMode.values[(_p.getInt('theme') ?? 0).clamp(0, 2).toInt()];
     arabicSize = _p.getDouble('arabicSize') ?? 28;
+    fontStyle = _p.getInt('fontStyle') ?? 0;
     showUrdu = _p.getBool('showUrdu') ?? true;
     showEnglish = _p.getBool('showEnglish') ?? false;
     hanafi = _p.getBool('hanafi') ?? true;
+    vibrate = _p.getBool('vibrate') ?? true;
+    lastPage = _p.getInt('lastPage') ?? 0;
     lastSurah = _p.getInt('lastSurah') ?? 0;
-    lastAyah = _p.getInt('lastAyah') ?? 0;
     lastSurahName = _p.getString('lastSurahName') ?? '';
+    lastSurahArabic = _p.getString('lastSurahArabic') ?? '';
     tasbeehCount = _p.getInt('tasbeehCount') ?? 0;
     tasbeehTarget = _p.getInt('tasbeehTarget') ?? 33;
     final raw = _p.getString('bookmarks');
@@ -75,6 +81,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setFontStyle(int v) async {
+    fontStyle = v;
+    await _p.setInt('fontStyle', v);
+    notifyListeners();
+  }
+
+  Future<void> setVibrate(bool v) async {
+    vibrate = v;
+    await _p.setBool('vibrate', v);
+    notifyListeners();
+  }
+
   Future<void> setTranslations({required bool urdu, required bool english}) async {
     showUrdu = urdu;
     showEnglish = english;
@@ -93,12 +111,12 @@ class AppState extends ChangeNotifier {
 
   bool isBookmarked(int surah, int ayah) => bookmarks.containsKey('$surah:$ayah');
 
-  Future<void> toggleBookmark(int surah, int ayah, String surahEnglish) async {
+  Future<void> toggleBookmark(int surah, int ayah, String surahEnglish, int page) async {
     final key = '$surah:$ayah';
     if (bookmarks.containsKey(key)) {
       bookmarks.remove(key);
     } else {
-      bookmarks[key] = surahEnglish;
+      bookmarks[key] = '$surahEnglish|$page';
     }
     await _p.setString('bookmarks', jsonEncode(bookmarks));
     notifyListeners();
@@ -106,14 +124,16 @@ class AppState extends ChangeNotifier {
 
   // Last read ---------------------------------------------------------------
 
-  void setLastRead(int surah, int ayah, String surahName) {
-    if (surah == lastSurah && ayah == lastAyah) return;
+  void setLastRead(int page, int surah, String english, String arabic) {
+    if (page == lastPage && surah == lastSurah && arabic == lastSurahArabic) return;
+    lastPage = page;
     lastSurah = surah;
-    lastAyah = ayah;
-    lastSurahName = surahName;
+    lastSurahName = english;
+    lastSurahArabic = arabic;
+    _p.setInt('lastPage', page);
     _p.setInt('lastSurah', surah);
-    _p.setInt('lastAyah', ayah);
-    _p.setString('lastSurahName', surahName);
+    _p.setString('lastSurahName', english);
+    _p.setString('lastSurahArabic', arabic);
     // Safe to call while a screen is closing.
     scheduleMicrotask(notifyListeners);
   }

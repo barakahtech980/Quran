@@ -5,6 +5,7 @@ import 'app.dart';
 import 'data/quran_repository.dart';
 import 'providers/app_state.dart';
 import 'providers/audio_controller.dart';
+import 'providers/prayer_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider<AppState>.value(value: state),
         ChangeNotifierProvider<AudioController>(create: (_) => AudioController()),
+        ChangeNotifierProvider<PrayerController>(create: (_) => PrayerController()),
         Provider<QuranRepository>(create: (_) => QuranRepository()),
       ],
       child: const NoorApp(),
