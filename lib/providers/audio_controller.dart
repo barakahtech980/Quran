@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../core/constants.dart';
+import '../data/models.dart';
+
+/// Plays a list of verses one after another (Mishary Alafasy).
+class AudioController extends ChangeNotifier {
+  final AudioPlayer _player = AudioPlayer();
+  List<Ayah> _queue = [];
+  int? _index;
+  bool _loading = false;
+  String? error;
+
+  StreamSubscription<ProcessingState>? _stateSub;
+  StreamSubscription<bool>? _playingSub;
+
+  AudioController() {
+    _stateSub = _player.processingStateStream.listen((s) {
+      if (s == ProcessingState.completed) next();
+    });
+    _playingSub = _player.playingStream.listen((_) => notifyListeners());
+  }
+
+  Ayah? get current => _index == null ? null : _queue[_index!];
+  int? get currentGlobal => current?.global;
+  bool get isActive => _index != null;
+  bool get isPlaying => _player.playing;
+  bool get isLoading => _loading;
+
+  Future<void> playFrom(List<Ayah> ayahs, int index) async {
+    _queue = ayahs;
+    await _load(index);
+  }
+
+  Future<void> _load(int i) async {
+    if (i < 0 || i >= _queue.length) {
+      await stop();
+      return;
+    }
+    _index = i;
+    _loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _player.setUrl('${AppConstants.audioBase}/${_queue[i].global}.mp3');
+      _loading = false;
+      notifyListeners();
+      unawaited(_player.play());
+    } catch (_) {
+      _loading = false;
+      error = 'Could not play audio. Check your internet connection.';
+      notifyListeners();
+    }
+  }
+
+  Future<void> togglePlay() async {
+    if (_index == null) return;
+    if (_player.playing) {
+      await _player.pause();
+    } else {
+      unawaited(_player.play());
+    }
+  }
+
+  Future<void> next() => _load((_index ?? -1) + 1);
+
+  Future<void> previous() => _load((_index ?? 1) - 1);
+
+  Future<void> stop() async {
+    await _player.stop();
+    _index = null;
+    _loading = false;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _stateSub?.cancel();
+    _playingSub?.cancel();
+    _player.dispose();
+    super.dispose();
+  }
+}
