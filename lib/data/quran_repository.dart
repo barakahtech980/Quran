@@ -20,38 +20,87 @@ class QuranRepository {
         .toList();
   }
 
-  /// All verses on one Mushaf page (1..604) with both translations.
+  /// All verses on one Mushaf page (1..604). The Arabic text is required;
+  /// the translations are loaded too, but the page still opens without them.
   Future<List<Ayah>> pageAyahs(int page) async {
-    final json = await _getJson(
-      'page_$page.json',
-      '${AppConstants.apiBase}/page/$page/editions/$_editions',
+    final arJson = await _getJson(
+      'page_${page}_ar.json',
+      '${AppConstants.apiBase}/page/$page/quran-uthmani',
     );
-    final eds = json['data'] as List;
-    final ar = eds[0]['ayahs'] as List;
-    final ur = eds[1]['ayahs'] as List;
-    final en = eds[2]['ayahs'] as List;
+    final ar = _ayahList(arJson);
+    final surahInfo = _surahsOnPage(arJson);
+
+    List? ur;
+    List? en;
+    try {
+      final j = await _getJson(
+        'page_${page}_ur.json',
+        '${AppConstants.apiBase}/page/$page/ur.jalandhry',
+      );
+      ur = _ayahList(j);
+    } catch (_) {}
+    try {
+      final j = await _getJson(
+        'page_${page}_en.json',
+        '${AppConstants.apiBase}/page/$page/en.sahih',
+      );
+      en = _ayahList(j);
+    } catch (_) {}
+
+    var surahIdx = 0;
     return List.generate(ar.length, (i) {
       final a = ar[i] as Map<String, dynamic>;
-      final s = a['surah'] as Map<String, dynamic>;
-      final surahNumber = s['number'] as int;
+      // Normally every verse carries its Surah. If not, walk the Surahs of
+      // the page in order and move on whenever a new Surah starts (verse 1).
+      if (i > 0 && (a['numberInSurah'] as int) == 1 && surahIdx < surahInfo.length - 1) {
+        surahIdx++;
+      }
+      final s = (a['surah'] as Map<String, dynamic>?) ??
+          (surahInfo.isNotEmpty ? surahInfo[surahIdx] : const <String, dynamic>{});
+      final surahNumber = (s['number'] as int?) ?? 0;
       final number = a['numberInSurah'] as int;
       var arabic = a['text'] as String;
       if (number == 1 && surahNumber != 1 && surahNumber != 9) {
         arabic = _stripBismillah(arabic);
       }
+      String text(List? list) {
+        if (list == null || i >= list.length) return '';
+        return ((list[i] as Map<String, dynamic>)['text'] as String?) ?? '';
+      }
+
       return Ayah(
         global: a['number'] as int,
         number: number,
         surahNumber: surahNumber,
-        surahName: s['name'] as String,
-        surahEnglish: s['englishName'] as String,
+        surahName: (s['name'] as String?) ?? '',
+        surahEnglish: (s['englishName'] as String?) ?? '',
         arabic: arabic,
-        urdu: (ur[i] as Map<String, dynamic>)['text'] as String,
-        english: (en[i] as Map<String, dynamic>)['text'] as String,
+        urdu: text(ur),
+        english: text(en),
         juz: (a['juz'] as int?) ?? 0,
         page: (a['page'] as int?) ?? page,
       );
     });
+  }
+
+  List<Map<String, dynamic>> _surahsOnPage(dynamic json) {
+    try {
+      final data = json['data'];
+      final map = (data is Map ? data : (data as List).first)['surahs'];
+      if (map is Map) {
+        final keys = map.keys.toList()
+          ..sort((a, b) => int.parse('$a').compareTo(int.parse('$b')));
+        return [for (final k in keys) Map<String, dynamic>.from(map[k] as Map)];
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  List _ayahList(dynamic json) {
+    final data = json['data'];
+    if (data is Map) return data['ayahs'] as List;
+    // Some responses wrap the edition in a list.
+    return (data as List).first['ayahs'] as List;
   }
 
   Future<DayAyah> ayahOfDay(DateTime day) async {

@@ -312,6 +312,7 @@ class _MushafPageState extends State<_MushafPage> {
             message:
                 'Could not load page ${widget.page}. Check your internet connection. Pages you open are saved for offline use.',
             onRetry: () => setState(_load),
+            detail: snap.error,
           );
         }
         final ayahs = snap.data!;
