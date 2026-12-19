@@ -9,6 +9,8 @@ import '../core/constants.dart';
 
 const prayerOrder = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
+String prayerIconAsset(String name) => 'assets/icons/p_${name.toLowerCase()}.png';
+
 class PrayerTimesData {
   final Map<String, String> timings;
   final String hijri;

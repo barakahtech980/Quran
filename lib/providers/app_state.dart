@@ -31,6 +31,7 @@ class AppState extends ChangeNotifier {
 
   int tasbeehCount = 0;
   int tasbeehTarget = 33;
+  int mp3Reciter = 0;
 
   Future<void> load() async {
     _p = await SharedPreferences.getInstance();
@@ -48,6 +49,7 @@ class AppState extends ChangeNotifier {
     lastSurahArabic = _p.getString('lastSurahArabic') ?? '';
     tasbeehCount = _p.getInt('tasbeehCount') ?? 0;
     tasbeehTarget = _p.getInt('tasbeehTarget') ?? 33;
+    mp3Reciter = _p.getInt('mp3Reciter') ?? 0;
     final raw = _p.getString('bookmarks');
     if (raw != null) {
       try {
@@ -136,6 +138,12 @@ class AppState extends ChangeNotifier {
     _p.setString('lastSurahArabic', arabic);
     // Safe to call while a screen is closing.
     scheduleMicrotask(notifyListeners);
+  }
+
+  Future<void> setMp3Reciter(int id) async {
+    mp3Reciter = id;
+    await _p.setInt('mp3Reciter', id);
+    notifyListeners();
   }
 
   // Tasbeeh -----------------------------------------------------------------

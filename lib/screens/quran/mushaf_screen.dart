@@ -10,6 +10,7 @@ import '../../data/models.dart';
 import '../../data/quran_repository.dart';
 import '../../providers/app_state.dart';
 import '../../providers/audio_controller.dart';
+import '../../providers/mp3_controller.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/player_bar.dart';
 
@@ -33,6 +34,7 @@ class _MushafScreenState extends State<MushafScreen> {
   String _surahLabel = '';
 
   late AudioController _audio;
+  late Mp3Controller _mp3;
   late AppState _state;
   late QuranRepository _repo;
   bool _bound = false;
@@ -51,6 +53,7 @@ class _MushafScreenState extends State<MushafScreen> {
     if (_bound) return;
     _bound = true;
     _audio = context.read<AudioController>();
+    _mp3 = context.read<Mp3Controller>();
     _state = context.read<AppState>();
     _repo = context.read<QuranRepository>();
     _audio.onQueueEnd = _onQueueEnd;
@@ -120,6 +123,7 @@ class _MushafScreenState extends State<MushafScreen> {
 
   // Keep the page in view while the recitation moves on.
   void _onAudio() {
+    if (_audio.isPlaying && _mp3.isActive) _mp3.stop();
     final cur = _audio.current;
     if (cur == null || cur.page == _page) return;
     _goToPage(cur.page);

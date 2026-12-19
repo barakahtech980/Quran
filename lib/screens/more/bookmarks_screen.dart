@@ -57,15 +57,7 @@ class BookmarksScreen extends StatelessWidget {
                   decoration: AppTheme.card(context, radius: 18),
                   child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    leading: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppTheme.gold.withOpacity(0.18),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Icon(Icons.bookmark_rounded, color: AppTheme.gold),
-                    ),
+                    leading: Image.asset('assets/icons/bookmark.png', width: 46, height: 46),
                     title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('Ayah ${parts[1]}  |  Page $page'),
                     trailing: IconButton(

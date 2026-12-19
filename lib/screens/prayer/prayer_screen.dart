@@ -17,15 +17,6 @@ class PrayerScreen extends StatefulWidget {
 }
 
 class _PrayerScreenState extends State<PrayerScreen> {
-  static const _icons = <String, IconData>{
-    'Fajr': Icons.nightlight_round,
-    'Sunrise': Icons.wb_twilight_rounded,
-    'Dhuhr': Icons.wb_sunny_rounded,
-    'Asr': Icons.wb_sunny_outlined,
-    'Maghrib': Icons.wb_twilight_rounded,
-    'Isha': Icons.dark_mode_rounded,
-  };
-
   Timer? _ticker;
 
   @override
@@ -132,15 +123,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ),
                   child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    leading: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: cs.primary.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Icon(_icons[k], color: cs.primary),
-                    ),
+                    leading: Image.asset(prayerIconAsset(k), width: 46, height: 46),
                     title: Text(k, style: const TextStyle(fontWeight: FontWeight.w600)),
                     trailing: Text(
                       clock12(d.timings[k]!),

@@ -14,6 +14,7 @@ import '../../providers/app_state.dart';
 import '../../providers/prayer_controller.dart';
 import '../more/bookmarks_screen.dart';
 import '../more/settings_screen.dart';
+import '../mp3/mp3_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../qibla/qibla_screen.dart';
 import '../quran/juz_index_screen.dart';
@@ -87,58 +88,50 @@ class _HomeScreenState extends State<HomeScreen> {
       _TileData(
         'Para (Juz) Index',
         '30 Paras',
-        Icons.menu_book_rounded,
-        const [Color(0xFF1F9275), Color(0xFF0B6B52)],
+        'assets/icons/juz.png',
         () => _push(const JuzIndexScreen()),
       ),
       _TileData(
         'Surah Index',
         '114 Surahs  |  Play audio',
-        Icons.format_list_numbered_rounded,
-        const [Color(0xFFD9B75C), Color(0xFFB98F32)],
+        'assets/icons/surah.png',
         () => _push(const SurahIndexScreen()),
       ),
       _TileData(
         'Go to Page',
         'Pages 1 - 604',
-        Icons.find_in_page_rounded,
-        const [Color(0xFF3D8BCD), Color(0xFF2A62A8)],
+        'assets/icons/page.png',
         _goToPage,
       ),
       _TileData(
         'Bookmarks',
         '${state.bookmarks.length} saved',
-        Icons.bookmark_rounded,
-        const [Color(0xFFE2735B), Color(0xFFC24E3A)],
+        'assets/icons/bookmark.png',
         () => _push(const BookmarksScreen()),
+      ),
+      _TileData(
+        'MP3 Quran',
+        'Full Surah recitations',
+        'assets/icons/mp3.png',
+        () => _push(const Mp3Screen()),
       ),
       _TileData(
         'Prayer Times',
         'Azan timings',
-        Icons.access_time_filled_rounded,
-        const [Color(0xFF7A62C9), Color(0xFF5640A5)],
+        'assets/icons/prayer.png',
         () => _push(const PrayerScreen()),
       ),
       _TileData(
         'Qibla',
         'Direction of Kaaba',
-        Icons.explore_rounded,
-        const [Color(0xFF2FA39A), Color(0xFF1B7C75)],
+        'assets/icons/qibla.png',
         () => _push(const QiblaScreen()),
       ),
       _TileData(
         'Tasbeeh',
         'Digital counter',
-        Icons.touch_app_rounded,
-        const [Color(0xFFE5A23B), Color(0xFFC77F1B)],
+        'assets/icons/tasbeeh.png',
         () => _push(const TasbeehScreen()),
-      ),
-      _TileData(
-        'Settings',
-        'Font, theme, translation',
-        Icons.tune_rounded,
-        const [Color(0xFF6B7C85), Color(0xFF475862)],
-        () => _push(const SettingsScreen()),
       ),
     ];
 
@@ -170,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
-                childAspectRatio: 1.18,
+                childAspectRatio: 1.12,
                 children: [for (final t in tiles) _Tile(data: t)],
               ),
             ),
@@ -226,13 +219,15 @@ class _Header extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.14),
-                      shape: BoxShape.circle,
+                  InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const SettingsScreen()),
                     ),
-                    child: const Icon(Icons.nightlight_round, color: AppTheme.goldLight, size: 22),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Image.asset('assets/icons/settings.png', width: 46, height: 46),
+                    ),
                   ),
                 ],
               ),
@@ -328,7 +323,7 @@ class _PrayerPillState extends State<_PrayerPill> {
     } else {
       inner = Row(
         children: [
-          const Icon(Icons.access_time_filled_rounded, color: AppTheme.goldLight, size: 22),
+          Image.asset(prayerIconAsset(next.name), width: 38, height: 38),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -466,11 +461,10 @@ class _ResumeCard extends StatelessWidget {
 class _TileData {
   final String title;
   final String subtitle;
-  final IconData icon;
-  final List<Color> colors;
+  final String image;
   final VoidCallback onTap;
 
-  _TileData(this.title, this.subtitle, this.icon, this.colors, this.onTap);
+  _TileData(this.title, this.subtitle, this.image, this.onTap);
 }
 
 class _Tile extends StatelessWidget {
@@ -488,24 +482,12 @@ class _Tile extends StatelessWidget {
         onTap: data.onTap,
         child: Ink(
           decoration: AppTheme.card(context, radius: 22),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: data.colors,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(data.icon, color: Colors.white, size: 24),
-              ),
+              Image.asset(data.image, width: 66, height: 66, filterQuality: FilterQuality.high),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -558,7 +540,7 @@ class _DayAyahCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.wb_sunny_rounded, color: AppTheme.gold, size: 18),
+                      Image.asset('assets/icons/p_dhuhr.png', width: 26, height: 26),
                       const SizedBox(width: 8),
                       Text(
                         'Ayah of the day',

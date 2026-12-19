@@ -1,7 +1,7 @@
 class AppConstants {
   static const appName = 'Al Quran-ul-Kareem: Noor e Quran';
   static const shortName = 'Noor e Quran';
-  static const version = '2.1.0';
+  static const version = '2.2.0';
 
   static const apiBase = 'https://api.alquran.cloud/v1';
   static const audioBase = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy';
