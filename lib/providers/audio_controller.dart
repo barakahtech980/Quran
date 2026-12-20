@@ -8,7 +8,7 @@ import '../data/models.dart';
 
 /// Plays a list of verses one after another (Mishary Alafasy).
 class AudioController extends ChangeNotifier {
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _p;
   List<Ayah> _queue = [];
   int? _index;
   bool _loading = false;
@@ -21,18 +21,22 @@ class AudioController extends ChangeNotifier {
   StreamSubscription<ProcessingState>? _stateSub;
   StreamSubscription<bool>? _playingSub;
 
-  AudioController() {
-    _stateSub = _player.processingStateStream.listen((s) {
+  AudioPlayer get _player => _p ??= _create();
+
+  AudioPlayer _create() {
+    final p = AudioPlayer();
+    _stateSub = p.processingStateStream.listen((s) {
       if (s == ProcessingState.completed) next();
     });
-    _playingSub = _player.playingStream.listen((_) => notifyListeners());
+    _playingSub = p.playingStream.listen((_) => notifyListeners());
+    return p;
   }
 
   Ayah? get current =>
       (_index == null || _index! >= _queue.length) ? null : _queue[_index!];
   int? get currentGlobal => current?.global;
   bool get isActive => _index != null;
-  bool get isPlaying => _player.playing;
+  bool get isPlaying => _p?.playing ?? false;
   bool get isLoading => _loading;
 
   Future<void> playFrom(List<Ayah> ayahs, int index) async {
@@ -81,7 +85,7 @@ class AudioController extends ChangeNotifier {
   Future<void> previous() => _load((_index ?? 1) - 1);
 
   Future<void> stop() async {
-    await _player.stop();
+    await _p?.stop();
     _index = null;
     _loading = false;
     notifyListeners();
@@ -91,7 +95,7 @@ class AudioController extends ChangeNotifier {
   void dispose() {
     _stateSub?.cancel();
     _playingSub?.cancel();
-    _player.dispose();
+    _p?.dispose();
     super.dispose();
   }
 }

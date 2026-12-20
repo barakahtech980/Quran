@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/clock.dart';
 import '../../core/theme.dart';
 import '../../providers/app_state.dart';
 import '../../providers/prayer_controller.dart';
@@ -70,7 +71,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
             }
             return const Center(child: CircularProgressIndicator());
           }
-          final now = DateTime.now();
+          final now = AppClock.now();
           final next = pc.nextPrayer(now)!;
 
           return ListView(

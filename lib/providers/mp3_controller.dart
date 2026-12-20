@@ -7,7 +7,7 @@ import '../data/mp3_repository.dart';
 
 /// Plays a full Surah recitation (MP3) for the chosen reciter.
 class Mp3Controller extends ChangeNotifier {
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _p;
 
   Reciter? reciter;
   int? surah;
@@ -19,20 +19,34 @@ class Mp3Controller extends ChangeNotifier {
 
   final List<StreamSubscription<dynamic>> _subs = [];
 
-  Mp3Controller() {
-    _subs.add(_player.positionStream.listen((p) {
-      position = p;
+  AudioPlayer get _player => _p ??= _create();
+
+  AudioPlayer _create() {
+    final p = AudioPlayer();
+    _subs.add(p.positionStream.listen((v) {
+      position = v;
       notifyListeners();
     }));
-    _subs.add(_player.durationStream.listen((d) {
+    _subs.add(p.durationStream.listen((d) {
       duration = d ?? Duration.zero;
       notifyListeners();
     }));
-    _subs.add(_player.playerStateStream.listen((s) {
+    _subs.add(p.playerStateStream.listen((s) {
       playing = s.playing;
       if (s.processingState == ProcessingState.completed) next();
       notifyListeners();
     }));
+    return p;
+  }
+
+  /// Shows a fixed "now playing" state without playing anything (store screenshots).
+  void showSample(Reciter r, int surahNumber, Duration pos, Duration total) {
+    reciter = r;
+    surah = surahNumber;
+    position = pos;
+    duration = total;
+    playing = true;
+    notifyListeners();
   }
 
   bool get isActive => surah != null;
@@ -93,7 +107,7 @@ class Mp3Controller extends ChangeNotifier {
   }
 
   Future<void> stop() async {
-    await _player.stop();
+    await _p?.stop();
     surah = null;
     loading = false;
     playing = false;
@@ -107,7 +121,7 @@ class Mp3Controller extends ChangeNotifier {
     for (final s in _subs) {
       s.cancel();
     }
-    _player.dispose();
+    _p?.dispose();
     super.dispose();
   }
 }

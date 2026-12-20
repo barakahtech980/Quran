@@ -1,0 +1,61 @@
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/store-shots.trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Bundle the fonts used by the app
+        run: |
+          mkdir -p google_fonts
+          cd google_fonts
+          G=https://github.com/google/fonts/raw/main/ofl
+          for w in Thin ExtraLight Light Regular Medium SemiBold Bold ExtraBold Black; do
+            curl -fsSL -o Poppins-$w.ttf $G/poppins/Poppins-$w.ttf
+          done
+          curl -fsSL -O $G/amiriquran/AmiriQuran-Regular.ttf
+          curl -fsSL -O $G/amiri/Amiri-Regular.ttf
+          curl -fsSL -O $G/amiri/Amiri-Bold.ttf
+          ls -la
+
+      - name: Add the fonts to the asset list (for this run only)
+        run: sed -i 's|    - assets/icons/|    - assets/icons/\n    - google_fonts/|' pubspec.yaml
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Render the screenshots
+        run: |
+          set -o pipefail
+          flutter test test/store_screenshots_test.dart 2>&1 | tee shots.log
+
+      - name: Publish the screenshots to the store-shots branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out/fonts
+          cp -r build/store_shots/. /tmp/out/ 2>/dev/null || true
+          cp shots.log /tmp/out/ 2>/dev/null || true
+          cp google_fonts/Poppins-Regular.ttf google_fonts/Poppins-Medium.ttf google_fonts/Poppins-SemiBold.ttf google_fonts/Poppins-Bold.ttf google_fonts/AmiriQuran-Regular.ttf /tmp/out/fonts/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q
+          git checkout -q -b store-shots
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -q -m "Store screenshots for run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store-shots

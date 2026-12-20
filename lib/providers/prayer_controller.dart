@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
+import '../core/clock.dart';
 import '../core/constants.dart';
 
 const prayerOrder = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -123,5 +124,5 @@ class PrayerController extends ChangeNotifier {
     return (name: 'Fajr', time: at(d.timings['Fajr']!, tomorrow));
   }
 
-  String gregorian() => DateFormat('EEEE, d MMMM y').format(DateTime.now());
+  String gregorian() => DateFormat('EEEE, d MMMM y').format(AppClock.now());
 }

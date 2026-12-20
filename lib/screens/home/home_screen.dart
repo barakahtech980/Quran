@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/clock.dart';
 import '../../core/quran_info.dart';
 import '../../core/theme.dart';
 import '../../widgets/pattern_header.dart';
@@ -185,7 +186,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = HijriCalendar.now();
+    final h = HijriCalendar.fromDate(AppClock.now());
     final pc = context.read<PrayerController>();
     return PatternHeaderBox(
       child: SafeArea(
@@ -299,7 +300,7 @@ class _PrayerPillState extends State<_PrayerPill> {
   Widget build(BuildContext context) {
     final pc = context.watch<PrayerController>();
     final hanafi = context.read<AppState>().hanafi;
-    final next = pc.nextPrayer(DateTime.now());
+    final next = pc.nextPrayer(AppClock.now());
 
     Widget inner;
     if (next == null) {
@@ -345,7 +346,7 @@ class _PrayerPillState extends State<_PrayerPill> {
             ),
           ),
           Text(
-            countdown(next.time.difference(DateTime.now())),
+            countdown(next.time.difference(AppClock.now())),
             style: const TextStyle(
               color: AppTheme.goldLight,
               fontSize: 18,
