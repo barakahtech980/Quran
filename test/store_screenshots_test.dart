@@ -240,6 +240,7 @@ Future<void> _end(WidgetTester tester) async {
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
     AppClock.override(() => DateTime(2026, 12, 20, 13, 42, 15));
   });
 

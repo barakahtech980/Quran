@@ -106,7 +106,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
-                          '${s.revelation}  |  ${s.ayahCount} verses  |  Page $page',
+                          '${s.ayahCount} verses  |  Page $page',
                           style: TextStyle(fontSize: 11.5, color: cs.onSurface.withOpacity(0.6)),
                         ),
                         trailing: Row(
@@ -114,10 +114,13 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
                           children: [
                             Text(
                               s.name,
-                              style: AppTheme.quran(18, color: AppTheme.emerald).copyWith(height: 1.4),
+                              style: AppTheme.quran(17, color: AppTheme.emerald).copyWith(height: 1.4),
                             ),
                             IconButton(
                               tooltip: 'Play',
+                              padding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                               icon: const Icon(Icons.play_circle_fill_rounded, color: AppTheme.gold),
                               onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute(

@@ -219,15 +219,15 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                             children: [
                               Text(
                                 s.name,
-                                style: AppTheme.quran(18, color: AppTheme.emerald).copyWith(height: 1.4),
+                                style: AppTheme.quran(17, color: AppTheme.emerald).copyWith(height: 1.4),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 2),
                               Icon(
                                 isCurrent && mp3.playing
                                     ? Icons.pause_circle_filled_rounded
                                     : Icons.play_circle_fill_rounded,
                                 color: AppTheme.gold,
-                                size: 34,
+                                size: 30,
                               ),
                             ],
                           ),
