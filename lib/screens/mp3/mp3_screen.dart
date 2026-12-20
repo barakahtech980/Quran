@@ -188,7 +188,7 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                         decoration: AppTheme.card(context, radius: 18).copyWith(
                           color: isCurrent ? cs.primaryContainer : cs.surface,
                         ),
-                        child: ListTile(
+                        child: Material(color: Colors.transparent, child: ListTile(
                           enabled: available,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                           contentPadding: const EdgeInsets.fromLTRB(14, 2, 8, 2),
@@ -240,7 +240,7 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                                     _play(reciter, s.number);
                                   }
                                 },
-                        ),
+                        )),
                       ),
                     );
                   },

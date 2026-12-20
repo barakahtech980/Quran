@@ -122,7 +122,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   decoration: AppTheme.card(context, radius: 18).copyWith(
                     color: k == next.name ? cs.primaryContainer : cs.surface,
                   ),
-                  child: ListTile(
+                  child: Material(color: Colors.transparent, child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     leading: Image.asset(prayerIconAsset(k), width: 46, height: 46),
                     title: Text(k, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -130,7 +130,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       clock12(d.timings[k]!),
                       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                     ),
-                  ),
+                  )),
                 ),
               const SizedBox(height: 4),
               Text(

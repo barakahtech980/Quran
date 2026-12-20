@@ -91,8 +91,16 @@ class AudioController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     _stateSub?.cancel();
     _playingSub?.cancel();
     _p?.dispose();

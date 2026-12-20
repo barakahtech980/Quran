@@ -55,7 +55,7 @@ class BookmarksScreen extends StatelessWidget {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: AppTheme.card(context, radius: 18),
-                  child: ListTile(
+                  child: Material(color: Colors.transparent, child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     leading: Image.asset('assets/icons/bookmark.png', width: 46, height: 46),
                     title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -67,7 +67,7 @@ class BookmarksScreen extends StatelessWidget {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => MushafScreen(initialPage: page)),
                     ),
-                  ),
+                  )),
                 );
               },
             ),

@@ -444,10 +444,16 @@ class _ResumeCard extends StatelessWidget {
               ),
               if (arabic.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    arabic,
-                    style: AppTheme.arabic(22, color: Colors.white).copyWith(height: 1.3),
+                  padding: const EdgeInsets.only(right: 4, left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 86),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        arabic,
+                        style: AppTheme.arabic(22, color: Colors.white).copyWith(height: 1.3),
+                      ),
+                    ),
                   ),
                 ),
               const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),

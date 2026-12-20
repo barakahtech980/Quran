@@ -31,6 +31,9 @@ jobs:
           curl -fsSL -O $G/amiriquran/AmiriQuran-Regular.ttf
           curl -fsSL -O $G/amiri/Amiri-Regular.ttf
           curl -fsSL -O $G/amiri/Amiri-Bold.ttf
+          F=$(find "$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")" -name 'MaterialIcons-Regular.otf' | head -1)
+          echo "icon font: $F"
+          cp "$F" MaterialIcons-Regular.otf
           ls -la
 
       - name: Add the fonts to the asset list (for this run only)

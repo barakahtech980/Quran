@@ -74,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
           const _Heading('Translation'),
           Container(
             decoration: AppTheme.card(context),
-            child: Column(
+            child: Material(color: Colors.transparent, child: Column(
               children: [
                 SwitchListTile(
                   title: const Text('Urdu translation'),
@@ -88,13 +88,13 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => s.setTranslations(urdu: s.showUrdu, english: v),
                 ),
               ],
-            ),
+            )),
           ),
           const SizedBox(height: 20),
           const _Heading('General'),
           Container(
             decoration: AppTheme.card(context),
-            child: Column(
+            child: Material(color: Colors.transparent, child: Column(
               children: [
                 SwitchListTile(
                   title: const Text('Vibrate on page swipe'),
@@ -110,7 +110,7 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ],
-            ),
+            )),
           ),
           const SizedBox(height: 20),
           const _Heading('App theme'),
@@ -127,7 +127,7 @@ class SettingsScreen extends StatelessWidget {
           const _Heading('Data'),
           Container(
             decoration: AppTheme.card(context),
-            child: ListTile(
+            child: Material(color: Colors.transparent, child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               leading: Icon(Icons.delete_sweep_rounded, color: cs.primary),
               title: const Text('Clear offline Quran data'),
@@ -137,7 +137,7 @@ class SettingsScreen extends StatelessWidget {
                 await context.read<QuranRepository>().clearCache();
                 messenger.showSnackBar(const SnackBar(content: Text('Offline data cleared')));
               },
-            ),
+            )),
           ),
           const SizedBox(height: 28),
           Center(

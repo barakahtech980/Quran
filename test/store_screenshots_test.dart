@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -190,7 +191,20 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+var _iconsLoaded = false;
+
+Future<void> _loadIcons(WidgetTester tester) async {
+  if (_iconsLoaded) return;
+  _iconsLoaded = true;
+  await tester.runAsync(() async {
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('google_fonts/MaterialIcons-Regular.otf'));
+    await loader.load();
+  });
+}
+
 Future<void> _show(WidgetTester tester, Widget app) async {
+  await _loadIcons(tester);
   await tester.pumpWidget(app);
   final ctx = tester.element(find.byType(Scaffold).first);
   await tester.runAsync(() async {
@@ -245,7 +259,7 @@ void main() {
 
   testWidgets('mushaf and translation', (tester) async {
     _phone(tester);
-    final state = await _state(tester, {'arabicSize': 34.0, 'showEnglish': true, 'showUrdu': false});
+    final state = await _state(tester, {'arabicSize': 30.0, 'showEnglish': true, 'showUrdu': false});
     await _show(tester, _app(const MushafScreen(initialPage: 1), state));
     await _shoot(tester, '2_mushaf');
     await tester.tap(find.byTooltip('Translation view'));

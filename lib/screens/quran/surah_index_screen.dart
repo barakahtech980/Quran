@@ -81,7 +81,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: AppTheme.card(context, radius: 18),
-                      child: ListTile(
+                      child: Material(color: Colors.transparent, child: ListTile(
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                         contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
                         leading: Container(
@@ -130,7 +130,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => MushafScreen(initialPage: page)),
                         ),
-                      ),
+                      )),
                     );
                   },
                 ),
