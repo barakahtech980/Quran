@@ -166,7 +166,17 @@ Widget _app(Widget home, AppState state, {Mp3Controller? mp3}) {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
+        // The test renderer paints elevation shadows as solid black, so the
+        // floating button is drawn flat here.
+        theme: AppTheme.light().copyWith(
+          floatingActionButtonTheme: const FloatingActionButtonThemeData(
+            elevation: 0,
+            focusElevation: 0,
+            hoverElevation: 0,
+            highlightElevation: 0,
+            disabledElevation: 0,
+          ),
+        ),
         home: home,
       ),
     ),
