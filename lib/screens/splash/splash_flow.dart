@@ -122,28 +122,51 @@ BoxDecoration _bg(List<Color> colors) => BoxDecoration(
       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
     );
 
-class _Shimmer extends StatelessWidget {
-  final double t;
-  final String text;
-  final double size;
+/// Twinkling stars. Only this small layer repaints on every frame.
+class _Sky extends StatelessWidget {
+  final Animation<double> anim;
+  final Color color;
 
-  const _Shimmer({required this.t, required this.text, required this.size});
+  const _Sky({required this.anim, this.color = Colors.white});
 
   @override
   Widget build(BuildContext context) {
-    final shift = -2.0 + 5.0 * t;
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (rect) => LinearGradient(
-        begin: Alignment(shift, 0),
-        end: Alignment(shift + 1.2, 0),
-        colors: const [Colors.white, AppTheme.goldLight, Colors.white],
-      ).createShader(rect),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.poppins(fontSize: size, fontWeight: FontWeight.w700, color: Colors.white),
+    return Positioned.fill(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: anim,
+          builder: (context, _) => CustomPaint(painter: NightSkyPainter(t: anim.value, color: color)),
+        ),
       ),
+    );
+  }
+}
+
+class _Shimmer extends StatelessWidget {
+  final Animation<double> anim;
+  final String text;
+  final double size;
+
+  const _Shimmer({required this.anim, required this.text, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GoogleFonts.poppins(fontSize: size, fontWeight: FontWeight.w700, color: Colors.white);
+    return AnimatedBuilder(
+      animation: anim,
+      child: Text(text, textAlign: TextAlign.center, style: style),
+      builder: (context, child) {
+        final shift = -2.0 + 5.0 * anim.value;
+        return ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (rect) => LinearGradient(
+            begin: Alignment(shift, 0),
+            end: Alignment(shift + 1.2, 0),
+            colors: const [Colors.white, AppTheme.goldLight, Colors.white],
+          ).createShader(rect),
+          child: child,
+        );
+      },
     );
   }
 }
@@ -173,105 +196,110 @@ class _LogoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: _bg(const [Color(0xFF031A14), Color(0xFF0B6B52)]),
-      child: AnimatedBuilder(
-        animation: anim,
-        builder: (context, _) {
-          return Stack(
-            children: [
-              Positioned.fill(child: CustomPaint(painter: NightSkyPainter(t: anim.value))),
-              SafeArea(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0.6, end: 1),
-                        duration: const Duration(milliseconds: 1300),
-                        curve: Curves.elasticOut,
-                        builder: (context, s, child) => Transform.scale(scale: s, child: child),
-                        child: SizedBox(
-                          width: 270,
-                          height: 270,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: 210,
-                                height: 210,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppTheme.gold.withOpacity(0.35),
-                                      blurRadius: 70,
-                                      spreadRadius: 8,
-                                    ),
-                                  ],
+      child: Stack(
+        children: [
+          _Sky(anim: anim),
+          SafeArea(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.6, end: 1),
+                    duration: const Duration(milliseconds: 1300),
+                    curve: Curves.elasticOut,
+                    builder: (context, s, child) => Transform.scale(scale: s, child: child),
+                    child: SizedBox(
+                      width: 270,
+                      height: 270,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: 210,
+                            height: 210,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.gold.withOpacity(0.35),
+                                  blurRadius: 70,
+                                  spreadRadius: 8,
                                 ),
-                              ),
-                              CustomPaint(
+                              ],
+                            ),
+                          ),
+                          RepaintBoundary(
+                            child: AnimatedBuilder(
+                              animation: anim,
+                              builder: (context, _) => CustomPaint(
                                 size: const Size(270, 270),
                                 painter: MandalaPainter(t: anim.value, color: AppTheme.gold.withOpacity(0.9)),
                               ),
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(38),
-                                  border: Border.all(color: AppTheme.goldLight, width: 2.5),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.45),
-                                      blurRadius: 26,
-                                      offset: const Offset(0, 12),
-                                    ),
-                                  ],
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(38),
+                              border: Border.all(color: AppTheme.goldLight, width: 2.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.45),
+                                  blurRadius: 26,
+                                  offset: const Offset(0, 12),
                                 ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(35),
-                                  child: Image.asset('assets/icon/icon.png', width: 138, height: 138),
-                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(35),
+                              child: Image.asset(
+                                'assets/icons/logo.webp',
+                                width: 138,
+                                height: 138,
+                                cacheWidth: 276,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 34),
-                      _fadeIn(
-                        delayMs: 300,
-                        child: _Shimmer(t: anim.value, text: 'Noor e Quran', size: 34),
-                      ),
-                      const SizedBox(height: 6),
-                      _fadeIn(
-                        delayMs: 500,
-                        child: Text(
-                          'Al Quran-ul-Kareem',
-                          style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            letterSpacing: 2,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 30),
-                      _fadeIn(
-                        delayMs: 800,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Text(
-                            AppConstants.bismillah,
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: AppTheme.quran(30, color: AppTheme.goldLight).copyWith(height: 1.8),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 34),
+                  _fadeIn(
+                    delayMs: 300,
+                    child: _Shimmer(anim: anim, text: 'Noor e Quran', size: 34),
+                  ),
+                  const SizedBox(height: 6),
+                  _fadeIn(
+                    delayMs: 500,
+                    child: Text(
+                      'Al Quran-ul-Kareem',
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        letterSpacing: 2,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  _fadeIn(
+                    delayMs: 800,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        AppConstants.bismillah,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: AppTheme.quran(30, color: AppTheme.goldLight).copyWith(height: 1.8),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -289,83 +317,82 @@ class _ReadPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: _bg(const [Color(0xFF052E23), Color(0xFF0E7A5C)]),
-      child: AnimatedBuilder(
-        animation: anim,
-        builder: (context, _) {
-          final float = 10 * (0.5 + 0.5 * (1 - (2 * ((anim.value * 3) % 1) - 1).abs()));
-          return Stack(
-            children: [
-              Positioned.fill(child: CustomPaint(painter: NightSkyPainter(t: anim.value, color: AppTheme.goldLight))),
-              SafeArea(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Transform.translate(
-                        offset: Offset(0, -float),
-                        child: SizedBox(
-                          width: 290,
-                          height: 230,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: 250,
-                                height: 150,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(80),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppTheme.gold.withOpacity(0.3),
-                                      blurRadius: 70,
-                                      spreadRadius: 10,
-                                    ),
-                                  ],
+      child: Stack(
+        children: [
+          _Sky(anim: anim, color: AppTheme.goldLight),
+          SafeArea(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Only the floating movement is animated; the book is built once.
+                  AnimatedBuilder(
+                    animation: anim,
+                    child: SizedBox(
+                      width: 290,
+                      height: 230,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: 250,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(80),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.gold.withOpacity(0.3),
+                                  blurRadius: 70,
+                                  spreadRadius: 10,
                                 ),
-                              ),
-                              const _MiniMushaf(),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
+                          const _MiniMushaf(),
+                        ],
                       ),
-                      const SizedBox(height: 34),
-                      _fadeIn(
-                        child: Text(
-                          'Read and understand',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _fadeIn(
-                        delayMs: 250,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 44),
-                          child: Text(
-                            '604 mushaf pages with Urdu and English translation',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(fontSize: 15, color: Colors.white70),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      _fadeIn(
-                        delayMs: 500,
-                        child: Text(
-                          'ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ',
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: AppTheme.quran(30, color: AppTheme.goldLight).copyWith(height: 1.8),
-                        ),
-                      ),
-                    ],
+                    ),
+                    builder: (context, child) {
+                      final float = 10 * (1 - (2 * ((anim.value * 3) % 1) - 1).abs());
+                      return Transform.translate(offset: Offset(0, -float), child: child);
+                    },
                   ),
-                ),
+                  const SizedBox(height: 34),
+                  _fadeIn(
+                    child: Text(
+                      'Read and understand',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _fadeIn(
+                    delayMs: 250,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 44),
+                      child: Text(
+                        '604 mushaf pages with Urdu and English translation',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.white70),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  _fadeIn(
+                    delayMs: 500,
+                    child: Text(
+                      'ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ',
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: AppTheme.quran(30, color: AppTheme.goldLight).copyWith(height: 1.8),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -434,78 +461,75 @@ class _PrayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
     return Container(
       decoration: _bg(const [Color(0xFF020F0B), Color(0xFF07382A), Color(0xFF0F7A5A)]),
-      child: AnimatedBuilder(
-        animation: anim,
-        builder: (context, _) {
-          return Stack(
-            children: [
-              Positioned.fill(child: CustomPaint(painter: NightSkyPainter(t: anim.value))),
-              Positioned(
-                top: 90,
-                right: 46,
-                child: Container(
-                  width: 74,
-                  height: 74,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(color: AppTheme.goldLight.withOpacity(0.35), blurRadius: 50, spreadRadius: 6),
-                    ],
+      child: Stack(
+        children: [
+          _Sky(anim: anim),
+          Positioned(
+            top: 90,
+            right: 46,
+            child: Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: AppTheme.goldLight.withOpacity(0.35), blurRadius: 50, spreadRadius: 6),
+                ],
+              ),
+              child: const Icon(Icons.nightlight_round, size: 74, color: AppTheme.goldLight),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: height * 0.34,
+            // Painted once and then reused: the skyline never changes.
+            child: RepaintBoundary(child: CustomPaint(painter: MosquePainter(), isComplex: true)),
+          ),
+          SafeArea(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  SizedBox(height: height * 0.16),
+                  _fadeIn(
+                    child: Text(
+                      'Listen, pray, reflect',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
                   ),
-                  child: const Icon(Icons.nightlight_round, size: 74, color: AppTheme.goldLight),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: MediaQuery.of(context).size.height * 0.34,
-                child: CustomPaint(painter: MosquePainter(t: anim.value)),
-              ),
-              SafeArea(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    children: [
-                      SizedBox(height: MediaQuery.of(context).size.height * 0.16),
-                      _fadeIn(
-                        child: Text(
-                          'Listen, pray, reflect',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
+                  const SizedBox(height: 8),
+                  _fadeIn(
+                    delayMs: 250,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 44),
+                      child: Text(
+                        'Recitation, prayer times, Qibla and Tasbeeh in one place',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.white70),
                       ),
-                      const SizedBox(height: 8),
-                      _fadeIn(
-                        delayMs: 250,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 44),
-                          child: Text(
-                            'Recitation, prayer times, Qibla and Tasbeeh in one place',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(fontSize: 15, color: Colors.white70),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 30),
-                      _fadeIn(
-                        delayMs: 500,
-                        child: Text(
-                          'وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا',
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: AppTheme.quran(32, color: AppTheme.goldLight).copyWith(height: 1.8),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 30),
+                  _fadeIn(
+                    delayMs: 500,
+                    child: Text(
+                      'وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا',
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: AppTheme.quran(32, color: AppTheme.goldLight).copyWith(height: 1.8),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }

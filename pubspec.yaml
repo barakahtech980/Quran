@@ -1,7 +1,7 @@
-name: noor_e_quran
-description: Al Quran-ul-Kareem - Noor e Quran. Quran reader with translation, audio, prayer times, qibla and tasbeeh.
+name: quranpak
+description: Noor e Quran - Holy Quran reader with translation, MP3 recitation, prayer times, qibla and tasbeeh.
 publish_to: 'none'
-version: 2.2.0+4
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
   provider: ^6.1.2
   http: ^1.2.2
   shared_preferences: ^2.3.2
@@ -21,6 +20,7 @@ dependencies:
   google_fonts: ^6.2.1
   intl: ^0.19.0
   scrollable_positioned_list: ^0.3.8
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -31,8 +31,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/icon/icon.png
     - assets/icons/
+    - google_fonts/
+  fonts:
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: google_fonts/NotoNastaliqUrdu-Variable.ttf
 
 flutter_launcher_icons:
   android: true

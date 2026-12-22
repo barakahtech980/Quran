@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants.dart';
 import '../../core/theme.dart';
@@ -138,6 +139,33 @@ class SettingsScreen extends StatelessWidget {
                 messenger.showSnackBar(const SnackBar(content: Text('Offline data cleared')));
               },
             )),
+          ),
+          const SizedBox(height: 20),
+          const _Heading('About'),
+          Container(
+            decoration: AppTheme.card(context),
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                leading: Icon(Icons.privacy_tip_rounded, color: cs.primary),
+                title: const Text('Privacy Policy'),
+                subtitle: const Text('How the app treats your data'),
+                trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+                onTap: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final ok = await launchUrl(
+                    Uri.parse(AppConstants.privacyPolicyUrl),
+                    mode: LaunchMode.externalApplication,
+                  );
+                  if (!ok) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Could not open the link')),
+                    );
+                  }
+                },
+              ),
+            ),
           ),
           const SizedBox(height: 28),
           Center(

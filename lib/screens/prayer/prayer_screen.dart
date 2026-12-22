@@ -119,7 +119,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               for (final k in prayerOrder)
                 Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  decoration: AppTheme.card(context, radius: 18).copyWith(
+                  decoration: AppTheme.card(context, radius: 18, light: true).copyWith(
                     color: k == next.name ? cs.primaryContainer : cs.surface,
                   ),
                   child: Material(color: Colors.transparent, child: ListTile(

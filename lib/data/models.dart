@@ -52,6 +52,30 @@ class Ayah {
     required this.juz,
     required this.page,
   });
+
+  Ayah withTranslation(PageTranslation? t) {
+    if (t == null) return this;
+    return Ayah(
+      global: global,
+      number: number,
+      surahNumber: surahNumber,
+      surahName: surahName,
+      surahEnglish: surahEnglish,
+      arabic: arabic,
+      urdu: t.urdu,
+      english: t.english,
+      juz: juz,
+      page: page,
+    );
+  }
+}
+
+/// Urdu and English text of one verse.
+class PageTranslation {
+  final String urdu;
+  final String english;
+
+  const PageTranslation({required this.urdu, required this.english});
 }
 
 /// The "Ayah of the day" shown on the home screen.

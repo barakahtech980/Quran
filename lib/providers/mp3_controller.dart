@@ -24,8 +24,11 @@ class Mp3Controller extends ChangeNotifier {
   AudioPlayer _create() {
     final p = AudioPlayer();
     _subs.add(p.positionStream.listen((v) {
-      position = v;
-      notifyListeners();
+      // The player reports the position many times a second; twice a second is enough.
+      if ((v.inMilliseconds - position.inMilliseconds).abs() >= 500 || v == Duration.zero) {
+        position = v;
+        notifyListeners();
+      }
     }));
     _subs.add(p.durationStream.listen((d) {
       duration = d ?? Duration.zero;

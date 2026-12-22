@@ -54,10 +54,10 @@ class BookmarksScreen extends StatelessWidget {
                 final page = raw.length > 1 ? int.tryParse(raw[1]) ?? 1 : 1;
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  decoration: AppTheme.card(context, radius: 18),
+                  decoration: AppTheme.card(context, radius: 18, light: true),
                   child: Material(color: Colors.transparent, child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    leading: Image.asset('assets/icons/bookmark.png', width: 46, height: 46),
+                    leading: Image.asset('assets/icons/bookmark.webp', width: 46, height: 46),
                     title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('Ayah ${parts[1]}  |  Page $page'),
                     trailing: IconButton(

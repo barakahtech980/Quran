@@ -89,49 +89,49 @@ class _HomeScreenState extends State<HomeScreen> {
       _TileData(
         'Para (Juz) Index',
         '30 Paras',
-        'assets/icons/juz.png',
+        'assets/icons/juz.webp',
         () => _push(const JuzIndexScreen()),
       ),
       _TileData(
         'Surah Index',
         '114 Surahs  |  Play audio',
-        'assets/icons/surah.png',
+        'assets/icons/surah.webp',
         () => _push(const SurahIndexScreen()),
       ),
       _TileData(
         'Go to Page',
         'Pages 1 - 604',
-        'assets/icons/page.png',
+        'assets/icons/page.webp',
         _goToPage,
       ),
       _TileData(
         'Bookmarks',
         '${state.bookmarks.length} saved',
-        'assets/icons/bookmark.png',
+        'assets/icons/bookmark.webp',
         () => _push(const BookmarksScreen()),
       ),
       _TileData(
         'MP3 Quran',
         'Full Surah recitations',
-        'assets/icons/mp3.png',
+        'assets/icons/mp3.webp',
         () => _push(const Mp3Screen()),
       ),
       _TileData(
         'Prayer Times',
         'Azan timings',
-        'assets/icons/prayer.png',
+        'assets/icons/prayer.webp',
         () => _push(const PrayerScreen()),
       ),
       _TileData(
         'Qibla',
         'Direction of Kaaba',
-        'assets/icons/qibla.png',
+        'assets/icons/qibla.webp',
         () => _push(const QiblaScreen()),
       ),
       _TileData(
         'Tasbeeh',
         'Digital counter',
-        'assets/icons/tasbeeh.png',
+        'assets/icons/tasbeeh.webp',
         () => _push(const TasbeehScreen()),
       ),
     ];
@@ -227,7 +227,7 @@ class _Header extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
-                      child: Image.asset('assets/icons/settings.png', width: 46, height: 46),
+                      child: Image.asset('assets/icons/settings.webp', width: 46, height: 46),
                     ),
                   ),
                 ],
@@ -547,7 +547,7 @@ class _DayAyahCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Image.asset('assets/icons/p_dhuhr.png', width: 26, height: 26),
+                      Image.asset('assets/icons/p_dhuhr.webp', width: 26, height: 26),
                       const SizedBox(width: 8),
                       Text(
                         'Ayah of the day',

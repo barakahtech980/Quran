@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noor_e_quran/data/models.dart';
+import 'package:quranpak/data/models.dart';
 
 void main() {
   test('Surah.fromJson reads alquran.cloud format', () {

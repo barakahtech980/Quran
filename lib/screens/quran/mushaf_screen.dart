@@ -58,6 +58,7 @@ class _MushafScreenState extends State<MushafScreen> {
     _repo = context.read<QuranRepository>();
     _audio.onQueueEnd = _onQueueEnd;
     _audio.addListener(_onAudio);
+    _prefetchAround(_page);
     _repo.surahs().then((s) {
       if (!mounted) return;
       _surahs = s;
@@ -110,6 +111,14 @@ class _MushafScreenState extends State<MushafScreen> {
       _surahLabel = '';
     });
     _remember(page);
+    _prefetchAround(page);
+  }
+
+  // Load the neighbouring pages in the background so the next swipe is instant.
+  void _prefetchAround(int page) {
+    _repo.prefetch(page + 1);
+    _repo.prefetch(page - 1);
+    _repo.prefetch(page + 2);
   }
 
   void _goToPage(int page) {
@@ -364,12 +373,13 @@ class _PaperPageState extends State<_PaperPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final fontSize = context.select<AppState, double>((s) => s.arabicSize);
+    final fontStyle = context.select<AppState, int>((s) => s.fontStyle);
     final current = context.select<AudioController, int?>((a) => a.currentGlobal);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final paper = dark ? const Color(0xFF111E19) : const Color(0xFFFFFCF3);
     final ink = dark ? const Color(0xFFF1E8CF) : const Color(0xFF1B1B1B);
-    final style = AppTheme.quran(state.arabicSize, color: ink, style: state.fontStyle);
+    final style = AppTheme.quran(fontSize, color: ink, style: fontStyle);
 
     _clear();
     final children = <Widget>[];
@@ -405,7 +415,7 @@ class _PaperPageState extends State<_PaperPage> {
       spans.add(
         TextSpan(
           text: '\uFD3F${arabicDigits(a.number)}\uFD3E ',
-          style: TextStyle(color: AppTheme.gold, fontSize: state.arabicSize * 0.8),
+          style: TextStyle(color: AppTheme.gold, fontSize: fontSize * 0.8),
         ),
       );
     }
@@ -517,19 +527,62 @@ class _SurahBanner extends StatelessWidget {
   }
 }
 
-class _TranslationList extends StatelessWidget {
+class _TranslationList extends StatefulWidget {
   final List<Ayah> ayahs;
   final void Function(int index) onPlay;
 
   const _TranslationList({required this.ayahs, required this.onPlay});
 
   @override
+  State<_TranslationList> createState() => _TranslationListState();
+}
+
+class _TranslationListState extends State<_TranslationList> {
+  late final Future<Map<int, PageTranslation>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = context.read<QuranRepository>().pageTranslations(widget.ayahs.first.page);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    return FutureBuilder<Map<int, PageTranslation>>(
+      future: _future,
+      builder: (context, snap) {
+        final tr = snap.data;
+        final ayahs = tr == null
+            ? widget.ayahs
+            : [for (final a in widget.ayahs) a.withTranslation(tr[a.global])];
+        return Column(
+          children: [
+            if (tr == null && !snap.hasError) const LinearProgressIndicator(minHeight: 2),
+            if (snap.hasError)
+              const Padding(
+                padding: EdgeInsets.all(8),
+                child: Text(
+                  'Translation needs an internet connection.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            Expanded(child: _buildList(context, ayahs)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildList(BuildContext context, List<Ayah> ayahs) {
+    final settings = context.select<AppState, (double, int, bool, bool, int)>(
+      (s) => (s.arabicSize, s.fontStyle, s.showUrdu, s.showEnglish, s.bookmarkRev),
+    );
+    final state = context.read<AppState>();
+    final onPlay = widget.onPlay;
     final current = context.select<AudioController, int?>((a) => a.currentGlobal);
     final playing = context.select<AudioController, bool>((a) => a.isPlaying);
     final cs = Theme.of(context).colorScheme;
-    final neither = !state.showUrdu && !state.showEnglish;
+    final neither = !settings.$3 && !settings.$4;
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -596,21 +649,21 @@ class _TranslationList extends StatelessWidget {
                     child: Text(
                       a.arabic,
                       textAlign: TextAlign.right,
-                      style: AppTheme.quran(state.arabicSize, style: state.fontStyle),
+                      style: AppTheme.quran(settings.$1, style: settings.$2),
                     ),
                   ),
-                  if (state.showUrdu || neither) ...[
+                  if (settings.$3 || neither) ...[
                     const SizedBox(height: 8),
                     Directionality(
                       textDirection: TextDirection.rtl,
                       child: Text(
                         a.urdu,
                         textAlign: TextAlign.right,
-                        style: AppTheme.urdu(state.arabicSize * 0.62),
+                        style: AppTheme.urdu(settings.$1 * 0.62),
                       ),
                     ),
                   ],
-                  if (state.showEnglish || neither) ...[
+                  if (settings.$4 || neither) ...[
                     const SizedBox(height: 8),
                     Text(a.english, style: const TextStyle(fontSize: 13.5, height: 1.5)),
                   ],
@@ -635,14 +688,38 @@ class _TranslationList extends StatelessWidget {
   }
 }
 
-class _AyahSheet extends StatelessWidget {
+class _AyahSheet extends StatefulWidget {
   final Ayah ayah;
   final VoidCallback onPlay;
 
   const _AyahSheet({required this.ayah, required this.onPlay});
 
   @override
+  State<_AyahSheet> createState() => _AyahSheetState();
+}
+
+class _AyahSheetState extends State<_AyahSheet> {
+  late final Future<Map<int, PageTranslation>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = context.read<QuranRepository>().pageTranslations(widget.ayah.page);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return FutureBuilder<Map<int, PageTranslation>>(
+      future: _future,
+      builder: (context, snap) => _body(
+        context,
+        widget.ayah.withTranslation(snap.data?[widget.ayah.global]),
+        loading: snap.data == null && !snap.hasError,
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, Ayah ayah, {required bool loading}) {
     final state = context.watch<AppState>();
     final bookmarked = state.isBookmarked(ayah.surahNumber, ayah.number);
     final neither = !state.showUrdu && !state.showEnglish;
@@ -653,6 +730,7 @@ class _AyahSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (loading) const LinearProgressIndicator(minHeight: 2),
             Text(
               '${ayah.surahEnglish}  ${ayah.surahNumber}:${ayah.number}',
               textAlign: TextAlign.center,
@@ -690,7 +768,7 @@ class _AyahSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: onPlay,
+                    onPressed: widget.onPlay,
                     icon: const Icon(Icons.play_arrow_rounded),
                     label: const Text('Play'),
                   ),

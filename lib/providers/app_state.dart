@@ -23,6 +23,7 @@ class AppState extends ChangeNotifier {
 
   /// 'surah:ayah' -> 'English surah name|page'.
   Map<String, String> bookmarks = {};
+  int bookmarkRev = 0;
 
   int lastPage = 0;
   int lastSurah = 0;
@@ -120,6 +121,7 @@ class AppState extends ChangeNotifier {
     } else {
       bookmarks[key] = '$surahEnglish|$page';
     }
+    bookmarkRev++;
     await _p.setString('bookmarks', jsonEncode(bookmarks));
     notifyListeners();
   }

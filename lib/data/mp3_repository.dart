@@ -70,7 +70,7 @@ class Mp3Repository {
         }
       }
       if (best == null || bestTotal < 1) continue;
-      var server = '${best['server']}';
+      var server = '${best['server']}'.replaceFirst('http://', 'https://');
       if (!server.endsWith('/')) server = '$server/';
       final surahs = '${best['surah_list']}'
           .split(',')

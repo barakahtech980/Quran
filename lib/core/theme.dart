@@ -47,16 +47,17 @@ class AppTheme {
   }
 
   /// Card decoration with a soft shadow.
-  static BoxDecoration card(BuildContext context, {double radius = 20}) {
+  static BoxDecoration card(BuildContext context, {double radius = 20, bool light = false}) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(radius),
+      // Long lists use a small shadow: big blurred shadows are costly to draw.
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(dark ? 0.35 : 0.07),
-          blurRadius: 18,
-          offset: const Offset(0, 6),
+          color: Colors.black.withOpacity(dark ? 0.30 : (light ? 0.06 : 0.07)),
+          blurRadius: light ? 7 : 18,
+          offset: Offset(0, light ? 2 : 6),
         ),
       ],
     );
@@ -81,9 +82,8 @@ class AppTheme {
         : GoogleFonts.amiriQuran(fontSize: size, height: 2.0, color: color);
   }
 
-  static TextStyle arabic(double size, {Color? color}) =>
-      GoogleFonts.amiri(fontSize: size, height: 2.0, color: color);
+  static TextStyle arabic(double size, {Color? color}) => quran(size, color: color);
 
   static TextStyle urdu(double size, {Color? color}) =>
-      GoogleFonts.notoNastaliqUrdu(fontSize: size, height: 2.2, color: color);
+      TextStyle(fontFamily: 'NotoNastaliqUrdu', fontSize: size, height: 2.2, color: color);
 }

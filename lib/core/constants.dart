@@ -1,10 +1,13 @@
 class AppConstants {
   static const appName = 'Al Quran-ul-Kareem: Noor e Quran';
   static const shortName = 'Noor e Quran';
-  static const version = '2.2.0';
+  static const version = '1.0.0';
 
   static const apiBase = 'https://api.alquran.cloud/v1';
   static const audioBase = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy';
+  static const privacyPolicyUrl =
+      'https://barakahtec.blogspot.com/2026/12/privacy-policy-for-noor-e-quran.html';
+
   static const prayerApi = 'https://api.aladhan.com/v1/timings';
 
   // Used when location permission is denied.

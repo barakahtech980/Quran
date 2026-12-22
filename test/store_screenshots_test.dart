@@ -13,39 +13,39 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:noor_e_quran/core/clock.dart';
-import 'package:noor_e_quran/core/theme.dart';
-import 'package:noor_e_quran/data/models.dart';
-import 'package:noor_e_quran/data/mp3_repository.dart';
-import 'package:noor_e_quran/data/quran_repository.dart';
-import 'package:noor_e_quran/providers/app_state.dart';
-import 'package:noor_e_quran/providers/audio_controller.dart';
-import 'package:noor_e_quran/providers/mp3_controller.dart';
-import 'package:noor_e_quran/providers/prayer_controller.dart';
-import 'package:noor_e_quran/screens/home/home_screen.dart';
-import 'package:noor_e_quran/screens/mp3/mp3_screen.dart';
-import 'package:noor_e_quran/screens/prayer/prayer_screen.dart';
-import 'package:noor_e_quran/screens/quran/mushaf_screen.dart';
-import 'package:noor_e_quran/screens/quran/surah_index_screen.dart';
-import 'package:noor_e_quran/screens/tasbeeh/tasbeeh_screen.dart';
+import 'package:quranpak/core/clock.dart';
+import 'package:quranpak/core/theme.dart';
+import 'package:quranpak/data/models.dart';
+import 'package:quranpak/data/mp3_repository.dart';
+import 'package:quranpak/data/quran_repository.dart';
+import 'package:quranpak/providers/app_state.dart';
+import 'package:quranpak/providers/audio_controller.dart';
+import 'package:quranpak/providers/mp3_controller.dart';
+import 'package:quranpak/providers/prayer_controller.dart';
+import 'package:quranpak/screens/home/home_screen.dart';
+import 'package:quranpak/screens/mp3/mp3_screen.dart';
+import 'package:quranpak/screens/prayer/prayer_screen.dart';
+import 'package:quranpak/screens/quran/mushaf_screen.dart';
+import 'package:quranpak/screens/quran/surah_index_screen.dart';
+import 'package:quranpak/screens/tasbeeh/tasbeeh_screen.dart';
 
 const _assets = [
-  'assets/icon/icon.png',
-  'assets/icons/juz.png',
-  'assets/icons/surah.png',
-  'assets/icons/page.png',
-  'assets/icons/bookmark.png',
-  'assets/icons/prayer.png',
-  'assets/icons/qibla.png',
-  'assets/icons/tasbeeh.png',
-  'assets/icons/mp3.png',
-  'assets/icons/settings.png',
-  'assets/icons/p_fajr.png',
-  'assets/icons/p_sunrise.png',
-  'assets/icons/p_dhuhr.png',
-  'assets/icons/p_asr.png',
-  'assets/icons/p_maghrib.png',
-  'assets/icons/p_isha.png',
+  'assets/icons/logo.webp',
+  'assets/icons/juz.webp',
+  'assets/icons/surah.webp',
+  'assets/icons/page.webp',
+  'assets/icons/bookmark.webp',
+  'assets/icons/prayer.webp',
+  'assets/icons/qibla.webp',
+  'assets/icons/tasbeeh.webp',
+  'assets/icons/mp3.webp',
+  'assets/icons/settings.webp',
+  'assets/icons/p_fajr.webp',
+  'assets/icons/p_sunrise.webp',
+  'assets/icons/p_dhuhr.webp',
+  'assets/icons/p_asr.webp',
+  'assets/icons/p_maghrib.webp',
+  'assets/icons/p_isha.webp',
 ];
 
 // ---------------------------------------------------------------- sample data
@@ -106,6 +106,14 @@ class FakeRepo extends QuranRepository {
 
   @override
   Future<List<Ayah>> pageAyahs(int page) async => _fatihah;
+
+  @override
+  Future<Map<int, PageTranslation>> pageTranslations(int page) async => {
+        for (final a in _fatihah) a.global: PageTranslation(urdu: '', english: a.english),
+      };
+
+  @override
+  void prefetch(int page) {}
 
   @override
   Future<DayAyah> ayahOfDay(DateTime day) async => const DayAyah(

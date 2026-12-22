@@ -93,9 +93,7 @@ class MandalaPainter extends CustomPainter {
 
 /// A mosque skyline with a crescent, drawn along the bottom of [size].
 class MosquePainter extends CustomPainter {
-  final double t;
-
-  MosquePainter({required this.t});
+  MosquePainter();
 
   void _crescent(Canvas canvas, Offset c, double r, Paint paint) {
     final outer = Path()..addOval(Rect.fromCircle(center: c, radius: r));
@@ -145,7 +143,7 @@ class MosquePainter extends CustomPainter {
     final h = size.height;
     final fill = Paint()..color = const Color(0xFF021510);
     final far = Paint()..color = const Color(0xFF053323).withOpacity(0.9);
-    final gold = Paint()..color = const Color(0xFFEAD48F).withOpacity(0.55 + 0.4 * (0.5 + 0.5 * sin(2 * pi * t)));
+    final gold = Paint()..color = const Color(0xFFEAD48F).withOpacity(0.9);
     final baseY = h;
 
     // far skyline
@@ -180,5 +178,5 @@ class MosquePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant MosquePainter old) => old.t != t;
+  bool shouldRepaint(covariant MosquePainter old) => false;
 }

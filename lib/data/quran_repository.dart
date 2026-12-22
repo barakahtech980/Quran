@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -20,9 +21,19 @@ class QuranRepository {
         .toList();
   }
 
-  /// All verses on one Mushaf page (1..604). The Arabic text is required;
-  /// the translations are loaded too, but the page still opens without them.
-  Future<List<Ayah>> pageAyahs(int page) async {
+  // Parsed pages are kept in memory, so swiping back is instant.
+  final Map<int, List<Ayah>> _mem = {};
+  final Map<int, Map<int, PageTranslation>> _trMem = {};
+
+  /// The Arabic verses of one Mushaf page (1..604). One small request, and
+  /// nothing else: translations are loaded separately, only when needed.
+  Future<List<Ayah>> pageAyahs(int page) {
+    final cached = _mem[page];
+    if (cached != null) return SynchronousFuture(cached);
+    return _loadPage(page);
+  }
+
+  Future<List<Ayah>> _loadPage(int page) async {
     final arJson = await _getJson(
       'page_${page}_ar.json',
       '${AppConstants.apiBase}/page/$page/quran-uthmani',
@@ -30,25 +41,8 @@ class QuranRepository {
     final ar = _ayahList(arJson);
     final surahInfo = _surahsOnPage(arJson);
 
-    List? ur;
-    List? en;
-    try {
-      final j = await _getJson(
-        'page_${page}_ur.json',
-        '${AppConstants.apiBase}/page/$page/ur.jalandhry',
-      );
-      ur = _ayahList(j);
-    } catch (_) {}
-    try {
-      final j = await _getJson(
-        'page_${page}_en.json',
-        '${AppConstants.apiBase}/page/$page/en.sahih',
-      );
-      en = _ayahList(j);
-    } catch (_) {}
-
     var surahIdx = 0;
-    return List.generate(ar.length, (i) {
+    final list = List<Ayah>.generate(ar.length, (i) {
       final a = ar[i] as Map<String, dynamic>;
       // Normally every verse carries its Surah. If not, walk the Surahs of
       // the page in order and move on whenever a new Surah starts (verse 1).
@@ -63,11 +57,6 @@ class QuranRepository {
       if (number == 1 && surahNumber != 1 && surahNumber != 9) {
         arabic = _stripBismillah(arabic);
       }
-      String text(List? list) {
-        if (list == null || i >= list.length) return '';
-        return ((list[i] as Map<String, dynamic>)['text'] as String?) ?? '';
-      }
-
       return Ayah(
         global: a['number'] as int,
         number: number,
@@ -75,12 +64,62 @@ class QuranRepository {
         surahName: (s['name'] as String?) ?? '',
         surahEnglish: (s['englishName'] as String?) ?? '',
         arabic: arabic,
-        urdu: text(ur),
-        english: text(en),
+        urdu: '',
+        english: '',
         juz: (a['juz'] as int?) ?? 0,
         page: (a['page'] as int?) ?? page,
       );
     });
+    _mem[page] = list;
+    if (_mem.length > 14) _mem.remove(_mem.keys.first);
+    return list;
+  }
+
+  /// Urdu and English text for the verses of one page, keyed by the verse's
+  /// number in the whole Quran. Both are requested at the same time.
+  Future<Map<int, PageTranslation>> pageTranslations(int page) {
+    final cached = _trMem[page];
+    if (cached != null) return SynchronousFuture(cached);
+    return _loadTranslations(page);
+  }
+
+  Future<Map<int, PageTranslation>> _loadTranslations(int page) async {
+    Future<List?> get(String edition, String name) async {
+      try {
+        final j = await _getJson(
+          'page_${page}_$name.json',
+          '${AppConstants.apiBase}/page/$page/$edition',
+        );
+        return _ayahList(j);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final res = await Future.wait([get('ur.jalandhry', 'ur'), get('en.sahih', 'en')]);
+    final ur = res[0];
+    final en = res[1];
+    if (ur == null && en == null) throw Exception('Translation needs an internet connection');
+    final out = <int, PageTranslation>{};
+    final base = ur ?? en!;
+    for (var i = 0; i < base.length; i++) {
+      final number = (base[i] as Map<String, dynamic>)['number'] as int;
+      String text(List? l) {
+        if (l == null || i >= l.length) return '';
+        return ((l[i] as Map<String, dynamic>)['text'] as String?) ?? '';
+      }
+
+      out[number] = PageTranslation(urdu: text(ur), english: text(en));
+    }
+    _trMem[page] = out;
+    if (_trMem.length > 14) _trMem.remove(_trMem.keys.first);
+    return out;
+  }
+
+  /// Loads a page in the background so the next swipe is instant.
+  void prefetch(int page) {
+    if (page < 1 || page > AppConstants.totalPages || _mem.containsKey(page)) return;
+    _loadPage(page).then((_) {}, onError: (_) {});
   }
 
   List<Map<String, dynamic>> _surahsOnPage(dynamic json) {
@@ -128,6 +167,8 @@ class QuranRepository {
   }
 
   Future<void> clearCache() async {
+    _mem.clear();
+    _trMem.clear();
     try {
       final dir = await getApplicationSupportDirectory();
       for (final e in dir.listSync()) {

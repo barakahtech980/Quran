@@ -20,7 +20,7 @@ class JuzIndexScreen extends StatelessWidget {
           final page = juzStartPage(n);
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
-            decoration: AppTheme.card(context, radius: 18),
+            decoration: AppTheme.card(context, radius: 18, light: true),
             child: Material(color: Colors.transparent, child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               contentPadding: const EdgeInsets.fromLTRB(14, 4, 16, 4),

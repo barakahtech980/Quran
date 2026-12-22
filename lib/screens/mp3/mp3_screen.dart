@@ -95,9 +95,12 @@ class _Mp3ScreenState extends State<Mp3Screen> {
             );
           }
           final data = snap.data!;
-          context.watch<AppState>();
+          context.select<AppState, int>((s) => s.mp3Reciter);
           final reciter = _chosen(data.reciters);
-          final mp3 = context.watch<Mp3Controller>();
+          final mp3 = context.read<Mp3Controller>();
+          final sel = context.select<Mp3Controller, (int?, bool, int?)>(
+            (m) => (m.surah, m.playing, m.reciter?.id),
+          );
           final q = _query.trim().toLowerCase();
           final list = data.surahs.where((s) {
             return q.isEmpty ||
@@ -123,7 +126,7 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                       ),
                       child: Row(
                         children: [
-                          Image.asset('assets/icons/mp3.png', width: 54, height: 54),
+                          Image.asset('assets/icons/mp3.webp', width: 54, height: 54),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -180,12 +183,12 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                   itemBuilder: (context, i) {
                     final s = list[i];
                     final available = reciter.surahs.contains(s.number);
-                    final isCurrent = mp3.surah == s.number && mp3.reciter?.id == reciter.id;
+                    final isCurrent = sel.$1 == s.number && sel.$3 == reciter.id;
                     return Opacity(
                       opacity: available ? 1 : 0.4,
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
-                        decoration: AppTheme.card(context, radius: 18).copyWith(
+                        decoration: AppTheme.card(context, radius: 18, light: true).copyWith(
                           color: isCurrent ? cs.primaryContainer : cs.surface,
                         ),
                         child: Material(color: Colors.transparent, child: ListTile(
@@ -223,7 +226,7 @@ class _Mp3ScreenState extends State<Mp3Screen> {
                               ),
                               const SizedBox(width: 2),
                               Icon(
-                                isCurrent && mp3.playing
+                                isCurrent && sel.$2
                                     ? Icons.pause_circle_filled_rounded
                                     : Icons.play_circle_fill_rounded,
                                 color: AppTheme.gold,

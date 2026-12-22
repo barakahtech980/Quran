@@ -20,24 +20,11 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Bundle the fonts used by the app
+      - name: Add the Material icon font (needed by the test renderer)
         run: |
-          mkdir -p google_fonts
-          cd google_fonts
-          G=https://github.com/google/fonts/raw/main/ofl
-          for w in Thin ExtraLight Light Regular Medium SemiBold Bold ExtraBold Black; do
-            curl -fsSL -o Poppins-$w.ttf $G/poppins/Poppins-$w.ttf
-          done
-          curl -fsSL -O $G/amiriquran/AmiriQuran-Regular.ttf
-          curl -fsSL -O $G/amiri/Amiri-Regular.ttf
-          curl -fsSL -O $G/amiri/Amiri-Bold.ttf
           F=$(find "$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")" -name 'MaterialIcons-Regular.otf' | head -1)
           echo "icon font: $F"
-          cp "$F" MaterialIcons-Regular.otf
-          ls -la
-
-      - name: Add the fonts to the asset list (for this run only)
-        run: sed -i 's|    - assets/icons/|    - assets/icons/\n    - google_fonts/|' pubspec.yaml
+          cp "$F" google_fonts/MaterialIcons-Regular.otf
 
       - name: Get packages
         run: flutter pub get
@@ -53,7 +40,7 @@ jobs:
           mkdir -p /tmp/out/fonts
           cp -r build/store_shots/. /tmp/out/ 2>/dev/null || true
           cp shots.log /tmp/out/ 2>/dev/null || true
-          cp google_fonts/Poppins-Regular.ttf google_fonts/Poppins-Medium.ttf google_fonts/Poppins-SemiBold.ttf google_fonts/Poppins-Bold.ttf google_fonts/AmiriQuran-Regular.ttf /tmp/out/fonts/ 2>/dev/null || true
+          cp google_fonts/Poppins-*.ttf google_fonts/AmiriQuran-Regular.ttf /tmp/out/fonts/ 2>/dev/null || true
           cd /tmp/out
           git init -q
           git checkout -q -b store-shots

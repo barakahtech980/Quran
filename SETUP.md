@@ -5,7 +5,7 @@
 3. This repo ships only the Dart code. Generate the Android / iOS folders:
 
    ```
-   flutter create --platforms=android,ios --org com.barakahtech --project-name noor_e_quran .
+   flutter create --platforms=android,ios --org com.noorequran --project-name quranpak .
    ```
 
    If it overwrites `lib/main.dart`, `pubspec.yaml` or `test/`, restore ours:
